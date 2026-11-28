@@ -1,0 +1,10 @@
+- Redis 
+- GraphQL
+- Web Socket (socket.io library)
+- connection pool
+- throttling
+- load test
+- debouncing 
+- Loadbalancer (nginx, httpd, kong)
+- connection pool (using bounded blocking queue)
+- cache code

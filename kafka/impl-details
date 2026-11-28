@@ -1,0 +1,468 @@
+
+Kafka internals:
+
+    Components:
+
+    Broker: Kafka server responsible for storing and serving records
+    Topic: Logical stream of records
+    Partition: Unit of parallelism and ordering
+    Segment: Physical log file containing records
+    Offset:	Position of a record within a partition
+    Leader replica:	Handles reads and writes for a partition
+    Follower replica: Replicates partition data
+    ISR: In-sync replicas
+    Controller:	Coordinates cluster metadata and leadership
+    KRaft: Kafka's built-in metadata quorum mechanism
+    Consumer group: Group of consumers sharing partition assignments
+
+    Important internals questions: 
+    1. Why does Kafka use sequential disk writes?
+    2. Why can Kafka achieve high throughput despite persisting messages to disk?
+    3. What happens when a broker crashes?
+    4. What is the difference between a leader and follower replica?
+    5. How does Kafka maintain ordering?
+    6. Why does one partition have only one active leader?
+    7. How does Kafka use page cache and zero-copy transfer?
+    8. What happens when a consumer falls behind?
+    9. How does KRaft replace ZooKeeper?
+    10. How does Kafka clean up old messages?
+
+Producer engineering:
+Understand how messages get into Kafka
+    
+    Producer concepts to master:
+
+    acks: 0, 1, all and durability trade-offs
+    batch.size:	How records are grouped into batches
+    linger.ms: Waiting time to accumulate records
+    buffer.memory: Producer memory buffer
+    compression.type: gzip, snappy, lz4, zstd
+    max.in.flight.requests.per.connection: 	Concurrent outstanding requests
+    Retries: Retry behavior and duplicate risks
+    Idempotence: Preventing duplicate writes during producer retries
+    Serialization: JSON, Avro, Protobuf
+    Partitioning: Selecting destination partitions
+
+    Understand these producer scenarios:
+
+    1. What happens if Kafka is unavailable when a producer sends a message?
+    2. What happens if the broker acknowledges a message but the response is lost?
+    3. Can producer retries create duplicates?
+    4. How does idempotent production work?
+    5. How does batching improve throughput?
+    6. What happens when the producer buffer becomes full?
+    7. How do you preserve ordering during retries?
+    8. How do you choose compression for high-throughput workloads?
+
+Consumer engineering: 
+
+    Core concepts: 
+
+    Consumer groups: Multiple consumers sharing work
+    Partition assignment: How partitions are distributed
+    Offset management: Tracking consumed records
+    Auto commit: Automatic offset commits
+    Manual commit: Explicit offset control
+    Rebalancing: Redistributing partitions
+    Heartbeats:	Consumer group membership
+    Poll interval: Consumer liveness and processing
+    Static membership: Reducing unnecessary rebalances
+    Cooperative rebalancing: Incremental partition reassignment
+    Pause/resume: Backpressure and controlled processing
+
+    Important questions: 
+    - What happens when you have 10 consumers but only 5 partitions?
+    - Can two consumers in one group process the same partition simultaneously?
+    - What happens when a consumer crashes before committing an offset?
+    - What happens when a consumer commits an offset before processing?
+    - Why does consumer lag increase?
+    - What triggers a rebalance?
+    - What happens when processing takes longer than max.poll.interval.ms?
+    - How do you scale consumers without creating unnecessary rebalances?
+
+Delivery semantics: 
+
+There are three important delivery models.
+    Model: Meaning: Main trade-off ***
+    - At-most-once: Message processed zero or one time: Possible message loss
+    - At-least-once: Message processed one or more times: Duplicate processing
+    - Exactly-once: Effectively-once processing within defined transactional boundaries: More complexity and constraints
+
+    A. At-most-once
+    Commit offset before processing.
+
+    If the consumer crashes after committing but before processing, the record can be lost from the application's perspective.
+
+    B. At-least-once
+    Process first, then commit offset.
+
+    If the consumer crashes after processing but before committing, the record is processed again.
+
+    C. Exactly-once
+    Understand:
+    - Idempotent producers.
+    - Kafka transactions.
+    - Transactional IDs.
+    - read_committed isolation.
+    - Atomic offset commits within Kafka transactions.
+    - Kafka-to-Kafka processing guarantees.
+
+Partitioning, ordering and message design:
+    This is where architecture decisions have long-term consequences.
+
+    Partitioning: 
+    - Kafka distributes records across partitions. The key determines where a record is routed when using key-based partitioning.
+    - All records with the same account key are routed to the same partition under a stable partitioning configuration, preserving their partition order.
+
+    Important concepts: 
+    - Key-based partitioning.
+    - Round-robin partitioning.
+    - Custom partitioners.
+    - Partition count selection.
+    - Ordering guarantees.
+    - Hot partitions.
+    - Key skew.
+    - Partition expansion implications.
+    - Consumer parallelism.
+    
+    Architectural challenge:
+    Imagine your payment system processes events for 10 million customers.
+
+    You need to answer:
+    1. Should the key be customer ID, account ID, or payment ID?
+    2. How many partitions should the topic have?
+    3. What if one account generates 30% of the traffic?
+    4. What happens if you increase partition count?
+    5. How do you maintain ordering for a particular account?
+    6. Can you process different accounts concurrently?
+
+Replication, high availability and failure recovery: 
+
+    Concepts to master: 
+
+    Replication factor:	Number of copies of each partition
+    Leader election: How a new partition leader is selected
+    ISR: In-sync replica membership
+    High watermark:	Highest replicated offset visible to consumers
+    Low watermark: Earliest retained offset in the log
+    min.insync.replicas: Minimum ISR acknowledgments required for acks=all
+    Unclean leader election: Availability versus possible data loss
+    Under-replicated partitions: Replicas falling behind
+    Offline partitions:	Partitions without an available leader
+    Rack awareness:	Distributing replicas across failure domains
+
+    Understand these scenarios:
+
+    Scenario 1: Three brokers, replication factor 3
+    - Broker 1: Leader
+    - Broker 2: Follower
+    - Broker 3: Follower
+    What happens when Broker 1 crashes?
+
+    Understand leader election, ISR membership, client metadata refresh, and how producers resume publishing.
+
+    Scenario 2: Replica falls behind
+
+    What happens when Broker 2 cannot replicate records quickly enough?
+
+    Understand ISR removal, replica recovery, and the relationship between acks=all and min.insync.replicas.
+
+    Scenario 3: Two brokers crash
+
+    Can the cluster continue accepting writes? What happens if the remaining replica is no longer in the ISR?
+
+    Understand why durability and availability can conflict.
+
+Advanced Kafka concepts:
+
+    A. Kafka Transactions
+        - Transaction coordinator.
+        - Transactional producer.
+        - Transactional ID.
+        - Producer epochs.
+        - Commit and abort.
+        - Transaction markers.
+        - Last Stable Offset (LSO).
+        - read_committed consumers.
+        - Atomic consumption and production.
+
+    B. Kafka Streams: Kafka Streams is useful for building real-time stream-processing applications.
+
+        Concept: Application **
+        KStream: Event stream processing
+        KTable:	Changelog-backed table abstraction
+        GlobalKTable: Globally replicated lookup table
+        Windowing: Time-based aggregation
+        Joins: Combining event streams
+        State stores: Local stateful processing
+        Interactive queries: Querying application state
+        Repartitioning:	Changing processing distribution
+        Exactly-once processing: Transactional stream processing
+
+    C. Schema Registry and event contracts:
+
+        This is particularly important in microservice architectures.
+
+        - Avro.
+        - Protobuf.
+        - JSON Schema.
+        - Schema Registry.
+        - Schema evolution.
+        - Backward compatibility.
+        - Forward compatibility.
+        - Full compatibility.
+        - Subject naming strategies.
+        - Schema versioning.
+        
+        Note: What happens when an older consumer receives a newer event? Understand how to evolve event contracts without breaking independently deployed services.
+    
+    D. Kafka Connect and CDC
+        - Kafka Connect architecture.
+        - Source connectors.
+        - Sink connectors.
+        - Distributed workers.
+        - Connector tasks.
+        - Offset storage.
+        - Debezium.
+        - PostgreSQL WAL.
+        - Change Data Capture.
+        - Snapshotting.
+        - Schema changes.
+        - Connector recovery.
+
+
+Event-driven architecture: 
+    Kafka is a technology. Event-driven architecture is the engineering discipline.
+    
+    Important Patterns: 
+
+    1. Transactional Outbox
+        - Solve the dual-write problem when updating PostgreSQL and publishing a Kafka event.
+        - Build: Database transaction + outbox table + CDC publisher.
+
+    2. Saga Pattern
+        - Coordinate distributed business transactions across multiple services.
+        - Build: Payment → Wallet → Notification with compensating actions.
+
+    3. CQRS
+        - Separate write models from read models
+        - Build: Payment write service → Kafka → read-model projection.
+
+    4. Event Sourcing
+        - Store business state as an ordered sequence of domain events.
+        - Build: Account created → money deposited → money withdrawn → balance reconstructed.
+
+    5. Retry and Dead Letter Architecture
+        - Build retry topics, exponential backoff, poison-message handling, DLQ replay and operational tooling.
+
+
+    6. Idempotent Consumers
+        - Ensure repeated delivery does not cause repeated business effects.
+        - Build using event IDs, inbox tables, database constraints and transactional processing.
+
+Performance engineering and scaling:
+
+    Know how to make Kafka handle high throughput without compromising required reliability.
+
+    Performance areas: 
+    Area: What to investigate **
+    Throughput: Messages/sec and MB/sec
+    Latency	P50, P95, P99
+    Batching: Producer batch efficiency
+    Compression: CPU versus network trade-off
+    Partition count: Parallelism and overhead
+    Consumer lag: Processing capacity versus incoming traffic
+    Disk I/O: Sequential writes, page cache
+    Network	Bandwidth and replication traffic
+    Fetching: Consumer fetch size and wait time
+    GC:	JVM heap and garbage collection
+    Rebalancing: Group stability
+    Broker load: CPU, disk, network and request queues
+
+    Important performance questions
+    1. How would you design Kafka for 100,000 messages per second?
+    2. What determines the number of partitions?
+    3. Why is a single partition a throughput bottleneck?
+    4. What happens when a consumer processes events slower than producers publish them?
+    5. How do you identify a hot partition?
+    6. How does compression impact CPU and network usage?
+    7. How do you reduce producer latency?
+    8. How do you prevent excessive rebalancing?
+    9. How do you size broker storage?
+    10. What happens when Kafka runs out of disk space?
+
+Monitoring, operations and production incidents: 
+    Metrics you must monitor: 
+    Category: Metrics **
+    Broker: CPU, heap, disk, network
+    Partitions: Offline partitions, under-replicated partitions
+    Replication: ISR shrink/expand, replication lag
+    Producer: Request latency, errors, retries, throughput
+    Consumer: Consumer lag, processing rate, commit failures
+    Network: Request queue, response queue, bandwidth
+    Storage: Disk usage, log size, retention
+    Controller:	KRaft quorum health, election activity
+
+
+
+
+Implementation exercise:
+
+1. Run a three-broker Kafka cluster locally.
+
+Experiment with:
+- Creating topics.
+- Creating multiple partitions.
+- Producing records.
+- Inspecting offsets.
+- Killing a broker.
+- Observing leader election.
+- Restarting brokers and inspecting recovery.
+
+2. Build a configurable Kafka producer in Spring Boot.
+
+Implement:
+- Synchronous and asynchronous publishing.
+- Custom partitioner.
+- Key-based partitioning.
+- Custom serializers.
+- Retry configuration.
+- Idempotent producer.
+- Compression.
+- Batch configuration.
+- Producer callbacks.
+- Error handling and metrics.
+
+3. Build a consumer application with:
+- Multiple consumer groups.
+- Manual offset commits.
+- Batch consumption.
+- Concurrent processing.
+- Retry handling.
+- Graceful shutdown.
+- Pause/resume.
+- Rebalancing listeners.
+- Dead-letter topic.
+
+One particularly important exercise: simulate a consumer crash after processing a message but before committing its offset. Observe duplicate processing and design an idempotent handler.
+
+4. Build a payment processing system:
+1. Payment service publishes PaymentInitiated.
+2. Consumer processes the event.
+3. Payment is persisted in PostgreSQL.
+4. Consumer crashes before offset commit.
+5. Message is redelivered.
+6. Your application must prevent duplicate payment processing.
+Use a unique business event ID and database uniqueness constraints.
+
+5. Run a three-broker cluster and simulate:
+1. Kill the partition leader.
+2. Stop one follower.
+3. Stop two brokers.
+4. Bring brokers back online.
+5. Observe ISR changes.
+6. Compare producer behavior with different acks settings.
+7. Test unclean leader election in a disposable environment.
+
+6. Build a consume-transform-produce pipeline where output events and consumed offsets are committed in one Kafka transaction.
+
+7. Build: Real-time transaction analytics.
+- Consume payment events.
+- Calculate transaction totals per account.
+- Detect unusual transaction frequency.
+- Aggregate hourly and daily totals.
+- Maintain state stores.
+- Publish analytics events.
+
+8. Build: PostgreSQL CDC pipeline.
+1. Insert a payment into PostgreSQL.
+2. Debezium captures the database change.
+3. Kafka receives the event.
+4. A downstream service consumes it.
+5. An analytics database gets updated.
+
+
+Kafka CLI commands
+# List topics
+kafka-topics.sh \
+  --bootstrap-server localhost:9092 \
+  --list
+
+# Describe topic and partitions
+kafka-topics.sh \
+  --bootstrap-server localhost:9092 \
+  --describe \
+  --topic payment-events
+
+# Describe consumer group
+kafka-consumer-groups.sh \
+  --bootstrap-server localhost:9092 \
+  --describe \
+  --group payment-service
+
+# Check consumer lag
+kafka-consumer-groups.sh \
+  --bootstrap-server localhost:9092 \
+  --describe \
+  --group payment-service \
+  --members \
+  --verbose
+
+# Reset offsets (use carefully)
+kafka-consumer-groups.sh \
+  --bootstrap-server localhost:9092 \
+  --group payment-service \
+  --topic payment-events \
+  --reset-offsets \
+  --to-earliest \
+  --dry-run
+
+
+Production incident simulations
+    Simulate these 12 incidents:
+        1. Broker crashes.
+        2. All replicas of a partition become unavailable.
+        3. Consumer lag increases rapidly.
+        4. Consumer enters a rebalance loop.
+        5. One partition becomes extremely hot.
+        6. Producer starts timing out.
+        7. Consumer repeatedly processes the same event.
+        8. Poison message blocks business processing.
+        9. Disk space reaches 95%.
+        10. Schema compatibility breaks deployment.
+        11. Kafka Connect task fails.
+        12. KRaft controller quorum loses availability.
+    For each incident, create a postmortem:
+        - Detection.
+        - Customer impact.
+        - Root cause.
+        - Immediate mitigation.
+        - Recovery procedure.
+        - Long-term prevention.
+
+Flagship Project:
+
+The Event-Driven Payment Platform
+
+Architecture
+- Payment Service – Spring Boot
+- PostgreSQL – transactional persistence
+- Outbox – reliable event publishing
+- Kafka – event distribution
+- Inventory Service – independent consumer
+- Notification Service – independent consumer
+- Analytics Service – Kafka Streams
+- Schema Registry – event contracts
+- Redis – caching and idempotency support
+- Prometheus + Grafana – observability
+
+Non-functional requirements to demonstrate
+- Duplicate-safe payment processing.
+- Failure recovery.
+- Event replay.
+- Consumer lag monitoring.
+- Horizontal scaling.
+- Schema compatibility.
+- Retry and DLQ.
+- Load testing.
+- Architecture decision records.

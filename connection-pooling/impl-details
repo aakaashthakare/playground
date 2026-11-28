@@ -1,0 +1,127 @@
+
+Connection pooling fundamentals
+    Concept: Meaning **
+    Min idle: Minimum connections maintained idle
+    Max pool size: Maximum concurrent connections
+    Connection timeout: Maximum wait for a connection
+    Idle timeout: How long unused connections remain
+    Max lifetime: Maximum connection age
+    Validation: Checking connection health
+    Connection leak: Connection not returned to pool
+    Pool exhaustion: All available connections are occupied
+    Queueing: Requests waiting for connections
+
+
+Understand different connection pools:
+    Technology: Connection management
+    PostgreSQL: HikariCP
+    MySQL: HikariCP
+    Redis: Lettuce connection management / Jedis pool
+    Kafka: Producer and consumer client lifecycle
+    HTTP clients: Apache HttpClient / OkHttp
+    WebSocket: Persistent connection management
+    MongoDB: MongoDB connection pool
+
+HikariCP: must know for Spring Boot: 
+    
+    HikariCP is the default JDBC connection pool commonly used by Spring Boot.
+
+    Important configuration: 
+        spring:
+        datasource:
+            url: jdbc:postgresql://localhost:5432/app
+            username: postgres
+            password: password
+
+            hikari:
+            maximum-pool-size: 20
+            minimum-idle: 5
+            connection-timeout: 30000
+            idle-timeout: 600000
+            max-lifetime: 1800000
+            leak-detection-threshold: 60000
+
+    Important interview questions
+    1. What happens when all 20 connections are occupied?
+    2. What happens when a query takes 30 seconds?
+    3. How do you identify connection leaks?
+    4. Why shouldn't you set pool size to 500?
+    5. What is the difference between maximum pool size and minimum idle?
+    6. How does connection timeout work?
+    7. How do you handle database connection failures?
+    8. What happens when the database restarts?
+    9. How do you configure pools across multiple application instances?
+    10. Why can increasing pool size reduce performance?
+
+
+Connection pool sizing:
+
+    Understand following: 
+    - Number of application instances.
+    - Maximum connections per instance.
+    - Database connection budget.
+    - Average query execution time.
+    - Concurrent request volume.
+    - Transaction duration.
+    - Database CPU and I/O capacity.
+    - Connection wait time.
+
+    Learn Little's Law **
+
+Redis connection pooling: 
+    Understand:
+    - Lettuce vs Jedis.
+    - Shared connections.
+    - Connection pooling.
+    - Redis connection timeouts.
+    - Maximum active connections.
+    - Connection exhaustion.
+    - Redis pipelining.
+    - Blocking commands and dedicated connections.
+    - Pub/Sub connections.
+    - Cluster connection management.
+
+Kafka connection management: 
+    Kafka works differently from JDBC connection pooling.
+    
+    You should understand:
+    Component: Recommended approach **
+    Kafka Producer: Reuse a long-lived producer
+    Kafka Consumer: One consumer per processing thread
+    Consumer concurrency: Controlled by listener configuration
+    AdminClient: Reuse and close gracefully
+    Broker connections: Managed by Kafka clients
+    Connection failures: Retries and metadata refresh
+
+    Important questions:
+    - Why should you not create a new Kafka producer for every request?
+    - Why is KafkaProducer thread-safe?
+    - Why is KafkaConsumer not thread-safe?
+    - How does Spring Kafka manage producer factories?
+    - What happens when a broker connection drops?
+    - How do connection and request timeouts differ?
+
+Production troubleshooting: 
+    Learn to diagnose these scenarios:
+    
+    Incident: What to investigate **
+    Connection pool exhausted: Active, idle, pending connections
+    High connection wait time: Pool sizing and slow queries
+    Database CPU spikes: Excessive concurrency
+    Connection leaks: Transactions and missing cleanup
+    Database restarts: Retry and recovery behavior
+    Too many DB connections: Instance count × pool size
+    Slow API responses: Pool wait versus query execution
+    Redis connection errors: Client configuration and server limits
+
+    Metrics to monitor
+    For HikariCP:
+        - Active connections.
+        - Idle connections.
+        - Pending threads.
+        - Maximum pool size.
+        - Connection acquisition time.
+        - Connection usage duration.
+        - Connection timeout count.
+        Use Micrometer + Prometheus + Grafana.
+    

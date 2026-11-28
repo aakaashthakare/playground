@@ -1,0 +1,147 @@
+
+WebSocket fundamentals:
+    Concept: What to know
+    HTTP vs WebSocket: Request-response vs bidirectional communication
+    Handshake: HTTP Upgrade mechanism
+    TCP connection:	Persistent connection lifecycle
+    Full duplex: Both sides can send messages
+    Ping/Pong: Connection health detection
+    Heartbeat: Detecting disconnected clients
+    Frames:	Text, binary and control frames
+    Connection lifecycle: Connect, disconnect, reconnect
+
+    WebSocket vs Socket.IO
+
+Socket.IO core concepts
+    Master these concepts:
+
+    Concept: Purpose **
+    Socket: Individual client connection
+    Server: Accepts connections and handles events
+    Namespace: Logical communication channel
+    Room: Group of sockets
+    Event: Named message
+    Emit: Send an event
+    Broadcast: Send to multiple clients
+    Acknowledgment: Confirm event handling
+    Middleware: Connection/event validation
+    Adapter: Enables communication across instances
+
+Rooms, namespaces and real-time messaging:
+
+    Rooms:
+    - Private rooms.
+    - Group chat rooms.
+    - User-specific rooms.
+    - Dynamic room creation.
+    - Joining and leaving rooms.
+    - Broadcasting.
+    - Room authorization.
+    - Multiple room membership.
+
+    Namespaces:
+    Namespaces logically separate communication channels.
+    
+    Understand when to use rooms versus namespaces.
+    - Rooms: group sockets within a namespace.
+    - Namespaces: separate communication channels with their own middleware and event handlers.
+
+Reliability and message delivery:
+    Learn these concepts:
+    Concept: What to understand **
+    Reconnection: Automatic reconnection behavior
+    Acknowledgments: Confirming event processing
+    Timeouts: Handling unresponsive clients
+    Retries: Retrying failed operations
+    Ordering: Message ordering guarantees
+    Buffering: Handling temporary disconnections
+    Connection state recovery: Recovering eligible connection state and missed packets
+    Idempotency: Preventing duplicate business operations
+
+    Important scenario: 
+    A user sends a payment request over Socket.IO.
+    The server processes the payment, but the network disconnects before the client receives the response.
+    
+    The client reconnects and sends the request again.
+    
+    How do you prevent duplicate payments?
+
+    Solution:
+    - Assign a unique request ID.
+    - Store processing state in PostgreSQL.
+    - Apply a unique constraint or idempotency key.
+    - Return the previously stored result for duplicate requests.
+    - Never rely only on Socket.IO acknowledgment for business correctness.
+
+Authentication and security:
+    - JWT authentication.
+    - Handshake authentication.
+    - Socket.IO middleware.
+    - Token expiration.
+    - User-level authorization.
+    - Room-level authorization.
+    - Event validation.
+    - Rate limiting.
+    - Origin validation.
+    - Connection limits.
+    - Sensitive data protection.
+
+
+Scaling Socket.IO horizontally:
+
+    A single Socket.IO instance is relatively straightforward. Multiple instances introduce distributed systems challenges.
+
+    Concept: What to understand **
+    Horizontal scaling: Multiple Socket.IO instances
+    Load balancer: Distributing connections
+    Sticky sessions: Maintaining polling session affinity
+    Redis adapter: Broadcasting across instances
+    Pub/Sub: Cross-instance event propagation
+    Connection state: Socket ownership
+    Graceful shutdown: Draining connections
+    Failure recovery: Reconnecting after instance failure
+
+    Redis adapter: Socket.IO's Redis adapter uses Redis Pub/Sub to broadcast packets between multiple Socket.IO servers.
+
+
+Performance and production readiness: 
+
+    Area: What to learn
+    Concurrent connections: How many connections per instance
+    Memory: Per-connection overhead
+    CPU: Event processing overhead
+    Network: Bandwidth and packet frequency
+    Backpressure: Slow client handling
+    Heartbeats: Ping interval and timeout
+    Payload size: Message limits
+    Event frequency: Avoiding excessive emissions
+    Connection pooling: Redis connection management
+    Graceful shutdown: Reconnection and draining
+
+    Monitoring: 
+    Track:
+    - Active connections.
+    - Connections per server.
+    - Connection/disconnection rate.
+    - Messages per second.
+    - Event acknowledgment latency.
+    - Failed messages.
+    - Reconnection frequency.
+    - Redis Pub/Sub health.
+    - CPU and memory.
+    - Network throughput.
+
+
+Implement using Node.js + Socket.IO: 
+One important distinction: Socket.IO's primary server library is Node.js-based. If your backend is entirely Java, you can use a compatible Java Socket.IO server implementation, but don't assume it has the same features or compatibility as the official Node.js server.
+
+Implementation challenge:
+
+    Build a Slack-like messaging backend:
+    - One-to-one messaging.
+    - Group conversations.
+    - Multiple room membership.
+    - Typing indicators.
+    - Online/offline presence.
+    - Read receipts.
+    - Message delivery acknowledgments.

@@ -1,0 +1,173 @@
+
+Things to try: 
+- Run Redis locally, use redis-cli, inspect INFO, MEMORY USAGE, OBJECT ENCODING, and SLOWLOG
+- Build production-grade cache layer 
+- Build a production-style distributed caching framework in Spring Boot with PostgreSQL and Redis, including stampede protection, invalidation, failure handling, metrics and load testing. Document the architectural decisions
+
+Redis Internals
+
+Redis Data Structure
+    - String
+    - Hashes
+    - Sorted Sets
+    - Sets
+    - Streams 
+    - Lists 
+    - Bitmaps
+    - HyperLogLog
+    - Geospatial Indexes
+    - Redis JSON 
+
+Caching architecture:
+
+    Pattern: What it solves **
+
+    - Cache-aside:	Load data only when requested
+    - Read-through:	Cache handles loading on misses
+    - Write-through:	Update cache and database together through a defined write path
+    - Write-behind:	Asynchronous persistence of cache writes
+    - Refresh-ahead:	Refresh before expiration
+    - Local + distributed cache:	Reduce network calls and Redis load
+   
+    Production problems: 
+
+    - Cache stampede
+    Thousands of requests miss the same expired key and hit PostgreSQL simultaneously.Solutions: request coalescing, locking, TTL jitter, early refresh.
+
+    - Cache penetration
+    Requests repeatedly query nonexistent records.Solutions: negative caching, Bloom filters.
+
+    - Cache avalanche
+    Many keys expire together, causing a sudden database traffic spike.
+    Solutions: TTL randomization, staggered refresh
+
+    - Stale cache
+    PostgreSQL has updated data, but Redis still contains old data.
+    Solutions: explicit invalidation, versioning, event-driven invalidation.
+
+    - Hot keys
+    One Redis key receives a disproportionate amount of traffic.
+    Solutions: local caching, replication for reads, key partitioning where appropriate.
+
+
+Redis distributed systems and high availability:
+
+    - You must understand how Redis behaves when machines, networks, and processes fail.
+    A. Replication
+    - Primary-replica architecture.
+    - Asynchronous replication.
+    - Full synchronization vs partial synchronization.
+    - Replication backlog.
+    - Replication lag.
+    - Read from replicas.
+    - Failover behavior.
+    - Possibility of losing acknowledged writes
+
+    B. Redis Sentinel
+    - Monitoring Redis instances.
+    - Failure detection.
+    - Quorum.
+    - Leader election.
+    - Automatic failover.
+    - Client rediscovery.
+
+    C. Redis Cluster
+    - Hash slots (16,384 slots).
+    - Sharding.
+    - Hash tags.
+    - Node discovery.
+    - MOVED and ASK redirects.
+    - Resharding.
+    - Multi-key operation limitations.
+    - Cluster failover.
+
+    Note: Redis Cluster uses asynchronous replication and does not guarantee that every acknowledged write survives a failure. Understand this before using Redis for critical financial or transactional state.
+
+Advanced Redis patterns
+    - Pattern: Implementation **
+    - Distributed rate limiter: Token bucket / sliding window
+    - Distributed lock: SET NX PX + safe release
+    - Idempotency: Atomic key creation with TTL
+    - Leaderboard: Sorted Sets
+    - Delayed task scheduler: Sorted Sets + workers
+    - Distributed semaphore: Atomic scripts
+    - Session management: Hashes + expiration
+    - Deduplication: Sets / Bloom filters
+    - Event processing:	Streams + consumer groups
+    - Request coalescing: Per-key coordination
+
+Implementation to try:
+
+1. Distributed rate limiter
+Example: An API allows 100 requests per user per minute.
+Implement:
+- Fixed window.
+- Sliding window log.
+- Sliding window counter.
+- Token bucket.
+- Atomic updates using Lua scripts.
+
+2. Distributed locking
+
+Build a job that can execute on multiple Spring Boot instances but must be protected against concurrent execution.
+
+Learn:
+- SET key value NX PX.
+- Unique lock ownership tokens.
+- Atomic compare-and-delete.
+- Lock expiration.
+- Lease renewal.
+- Process pauses and network partitions.
+- Fencing tokens.
+
+3. Redis Streams
+Implement a producer, multiple consumers, consumer groups, acknowledgments, pending messages, retries, and dead-letter handling.
+
+
+Performance engineering
+
+Important areas
+
+Area: What to learn **
+Latency:	P50, P95, P99
+Throughput:	Operations per second
+Pipelining:	Reduce network round trips
+Connection management:	Connection reuse and pooling
+Big keys:	Memory and command execution problems
+Hot keys:	Uneven workload distribution
+Slow commands:	O(N) operations and blocking commands
+Network:	RTT, bandwidth, packet overhead
+Memory:	Fragmentation, overhead, eviction
+
+Commands to know:
+
+# Server information
+redis-cli INFO
+
+# Memory
+redis-cli INFO memory
+redis-cli MEMORY STATS
+
+# Key inspection
+redis-cli --bigkeys
+redis-cli --scan
+
+# Slow commands
+redis-cli SLOWLOG GET 20
+
+# Latency
+redis-cli LATENCY LATEST
+
+# Live command monitoring
+redis-cli MONITOR
+
+# Client connections
+redis-cli CLIENT LIST
+
+# Database size
+redis-cli DBSIZE
+
+# Key expiration
+redis-cli TTL user:123
+
+Note: Avoid KEYS * in production. Use SCAN for incremental keyspace iteration, and remember that SCAN is not a consistent snapshot.

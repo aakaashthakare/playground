@@ -1,0 +1,106 @@
+
+GraphQL fundamentals
+
+    Concept: Purpose **
+    Schema: API contract
+    Query: Read data
+    Mutation: Modify data
+    Subscription: Real-time updates
+    Resolver: Fetches field data
+    Scalar:	String, Int, Float, Boolean, ID
+    Object type: Defines an entity
+    Input type:	Defines mutation input
+    Enum: Restricted set of values
+    Interface: Shared type contract
+    Union: Multiple possible result types
+    
+    Note: Understand nullable vs non-null fields (!) and list nullability. These decisions affect your API contract and error propagation.
+
+Schema design: 
+    - Object types and relationships.
+    - Input types.
+    - Enums.
+    - Interfaces and unions.
+    - Nested objects.
+    - Pagination.
+    - Filtering and sorting.
+    - Schema evolution.
+    - Naming conventions.
+
+    Implement this: 
+    Design a GraphQL API for an e-commerce application.
+
+    Entities:
+    - User
+    - Product
+    - Category
+    - Cart
+    - Order
+    - Payment
+    Support:
+    - Fetch user profile.
+    - Fetch products by category.
+    - Search products.
+    - Create orders.
+    - Update order status.
+    - Fetch order history.
+    Important: Learn cursor-based pagination and offset-based pagination, including their trade-offs.
+
+Resolvers and data fetching:
+    This is where actual GraphQL implementation happens.
+
+    - Query resolvers.
+    - Mutation resolvers.
+    - Field resolvers.
+    - Nested resolvers.
+    - Argument mapping.
+    - Resolver execution.
+    - Dependency injection.
+    - Service and repository separation.
+
+
+N+1 problem and DataLoader
+    - DataLoader.
+    - Batch loading.
+    - Request-scoped caching.
+    - Database IN queries.
+    - Nested resolver optimization.
+    - Avoiding repeated downstream API calls.
+    
+    Implementation challenge: Build an API with 1,000 users and demonstrate the difference between naive resolvers and DataLoader using SQL query counts.
+
+Performance and caching: 
+Understand how GraphQL behaves under heavy traffic.
+
+    Topic: What to learn **
+    N+1: Database query explosion
+    DataLoader:	Batching and request-level caching
+    Redis: Shared caching
+    Query complexity: Expensive nested queries
+    Depth limiting:	Prevent deeply nested requests
+    Persisted queries: Restrict known query documents
+    Pagination:	Avoid loading massive datasets
+    Connection pooling:	Database resource management
+
+Security and authorization:
+    JWT authentication.
+    Spring Security integration.
+    Role-based authorization.
+    Object-level authorization.
+    Field-level authorization.
+    Input validation.
+    Query depth and complexity restrictions.
+    Rate limiting.
+    Sensitive field protection.
+    Introspection policies.
+
+Error handling and testing:
+    - GraphQL validation errors.
+    - Resolver exceptions.
+    - Custom error responses.
+    - Partial data responses.
+    - Null propagation.
+    - Business errors vs system errors.
+    - Integration testing.
+    - Schema testing.
+    - Authorization testing.
