@@ -1,5 +1,384 @@
+Core Java internals:
+    Concept: What to understand ** 
+    JVM architecture: Class loading, runtime data areas, execution engine
+    ClassLoader: Bootstrap, Platform, Application, custom ClassLoaders
+    Bytecode: How Java compiles into bytecode
+    JIT compiler: C1, C2, compilation and optimizations
+    Memory model: Stack, heap, metaspace, native memory
+    Object lifecycle: Object creation, allocation, reachability
+    Garbage collection: How unreachable objects are identified and collected
+    Java Memory Model: Visibility, ordering and atomicity
+    Escape analysis: Stack allocation opportunities and scalar replacement
+    Reflection: Runtime inspection and dynamic invocation
+    Annotations: Compile-time and runtime processing
+    Generics: Type erasure, bounded types, wildcards
+    Immutability: Defensive copying, final fields, immutable objects
+    
+    Questions: 
+        - What happens when you execute a Java program?
+        - How does a class get loaded into the JVM?
+        - What happens internally when you create an object?
+        - Why is Java pass-by-value?
+        - What is the difference between == and equals()?
+        - How does type erasure work?
+        - What happens when an object becomes eligible for garbage collection?
 
-- Streams
-- Collection
-- Garbage collection
-- Multi-threading (Executors)
+Collections Framework and data structures:
+    Concept: What to understand **
+    Collection: Internal implementation / use
+    ArrayList: Dynamic array
+    LinkedList: Doubly linked list
+    HashMap: Hash table, buckets, treeification
+    ConcurrentHashMap: Concurrent hash table
+    HashSet: Backed by HashMap
+    TreeMap: Red-black tree
+    TreeSet: Sorted set
+    PriorityQueue: Binary heap
+    ArrayDeque: Resizable circular array
+    CopyOnWriteArrayList: Copy-on-write collection
+    BlockingQueue: Producer-consumer coordination
+
+    Learn:
+    - Hashing and collision handling.
+    - HashMap resizing and load factor.
+    - hashCode() and equals() contract.
+    - Fail-fast vs weakly consistent iterators.
+    - Comparable vs Comparator.
+    - Immutable vs unmodifiable collections.
+    - Concurrent collection internals.
+    - Time and space complexity.
+    - Choosing the right data structure for workload characteristics
+
+    Learn to answer:
+    - How does HashMap work internally?
+    - What happens when two keys have the same hash?
+    - Why is HashMap not thread-safe?
+    - How does ConcurrentHashMap handle concurrent writes?
+    - When would you use CopyOnWriteArrayList?
+    - Why can mutable objects make dangerous HashMap keys?
+
+Multithreading and concurrency: 
+
+    Concept: What to understand
+    Topic: What to learn
+    Thread lifecycle: New, Runnable, Blocked, Waiting, Timed Waiting, Terminated
+    Synchronization: synchronized, intrinsic locks
+    Volatile: Visibility and ordering guarantees
+    Locks: ReentrantLock, ReadWriteLock, StampedLock
+    Atomic classes: AtomicInteger, AtomicReference, CAS
+    ThreadLocal: Thread-local state and memory leaks
+    Executors: ExecutorService, ScheduledExecutorService
+    Thread pools: Core size, max size, queue, rejection policies
+    CompletableFuture: Async composition and exception handling
+    ForkJoinPool: Work stealing
+    Concurrent collections: Thread-safe data structures
+    Semaphores: Limiting concurrent access
+    CountDownLatch: Waiting for multiple operations
+    CyclicBarrier: Coordinating threads
+    Phaser: Flexible synchronization
+    Deadlocks: Detection and prevention
+
+
+    Advanced concepts:
+        - Java Memory Model.
+        - Happens-before relationship.
+        - Race conditions.
+        - Atomicity vs visibility vs ordering.
+        - Lock contention.
+        - False sharing.
+        - CAS and ABA problem.
+        - Starvation and livelock.
+        - Thread interruption and cooperative cancellation.
+        - Structured concurrency.
+        - Virtual threads.
+        - Platform threads vs virtual threads.
+
+
+    Learn to answer:
+        - What happens when two threads update the same variable?
+        - Why doesn't volatile make count++ thread-safe?
+        - How does synchronized work internally?
+        - What is the difference between synchronized and ReentrantLock?
+        - How does CompletableFuture execute tasks?
+        - How do you prevent thread pool exhaustion?
+        - When should you use virtual threads instead of traditional thread pools?
+
+JVM garbage collection and memory management:
+    Concept: What to understand **
+    Topic: What to learn
+    Heap generations: Young generation, old generation
+    GC roots: Objects that keep other objects reachable
+    Minor GC: Young-generation collection
+    Major / Full GC: Old-generation and broader collection behavior
+    G1 GC: Region-based garbage collector
+    ZGC: Low-latency garbage collection
+    Shenandoah: Concurrent low-pause garbage collection
+    Serial GC: Single-threaded collector
+    Parallel GC: Throughput-oriented collector
+    Metaspace: Class metadata memory
+    Direct memory: Off-heap allocations
+    Memory leaks: Unintentionally retained objects
+    Object allocation: TLABs and allocation paths
+    GC tuning: Heap sizing, pause goals, collector selection
+
+    Learn to use:
+        - jcmd
+        - jmap
+        - jstack
+        - jstat
+        - Java Flight Recorder (JFR)
+        - Java Mission Control (JMC)
+        - GC logs
+        - Eclipse MAT
+
+    Learn to answer:
+        - How does G1 GC work?
+        - When would you choose ZGC?
+        - What causes frequent Full GC?
+        - How do you investigate an OutOfMemoryError?
+        - What is the difference between heap, stack, metaspace and direct memory?
+        - How do you identify an object retention leak?
+        - How do you tune GC for throughput versus latency?
+
+Java performance engineering: 
+    Concept: What to understand **
+    - JVM warm-up and JIT compilation.
+    - HotSpot optimizations.
+    - Method inlining.
+    - Escape analysis.
+    - Object allocation and allocation pressure.
+    - Boxing and unboxing overhead.
+    - String concatenation and StringBuilder.
+    - String pool.
+    - Stream API performance.
+    - Parallel streams and common ForkJoinPool.
+    - Reflection overhead.
+    - Serialization and deserialization.
+    - CPU profiling.
+    - Memory profiling.
+    - Lock contention profiling.
+    - Latency percentiles: p50, p95, p99.
+    - Throughput vs latency.
+    - Benchmarking methodology.
+    - Microbenchmarking vs load testing.
+
+    Tools to explore:
+        - JMH.
+        - Java Flight Recorder.
+        - Java Mission Control.
+        - async-profiler.
+        - VisualVM.
+        - YourKit or JProfiler.
+    
+    Learn to answer:
+        - How do you identify CPU-intensive code?
+        - Why can a seemingly faster implementation perform worse in production?
+        - How do you benchmark two Java implementations reliably?
+        - Why should you avoid using System.currentTimeMillis() for microbenchmarks?
+        - When are Java Streams slower than traditional loops?
+        - How do you reduce allocation pressure?
+
+Modern Java features: 
+    Focus on Java 17, 21 and newer LTS releases.
+    Feature: What to learn
+    Records: Immutable data carriers
+    Sealed classes: Restricting class hierarchies
+    Pattern matching: Cleaner type checks and switch expressions
+    Text blocks: Multiline strings
+    Switch expressions: Value-returning switch
+    Record patterns: Deconstructing records
+    Virtual threads: Lightweight concurrency
+    Structured concurrency: Managing related concurrent tasks
+    Scoped values: Sharing context across execution boundaries
+    Sequenced collections: Consistent encounter-order APIs
+    Foreign Function & Memory API: Interacting with native code and memory
+    Stream enhancements: New collection and stream capabilities
+
+     Learn to answer:
+        - When should you use records instead of regular classes?
+        - How do sealed classes improve domain modeling?
+        - What problems do virtual threads solve?
+        - Are virtual threads faster than platform threads?
+        - Why shouldn't you pool virtual threads?
+        - What are the limitations of virtual threads?
+        - How do structured concurrency and CompletableFuture differ?
+
+Java I/O and networking internals
+    Concept: What to understand
+        - InputStream and OutputStream.
+        - Reader and Writer.
+        - Buffered I/O.
+        - NIO and NIO.2.
+        - ByteBuffer and CharBuffer.
+        - Channels and Selectors.
+        - Blocking vs non-blocking I/O.
+        - Synchronous vs asynchronous I/O.
+        - Socket programming.
+        - TCP connection lifecycle.
+        - HTTP connection management.
+        - TLS handshake basics.
+        - Connection reuse and keep-alive.
+        - Backpressure in network applications.
+        - File descriptors and resource management.
+
+    Learn to answer:
+        - What is the difference between IO and NIO?
+        - How does a Selector work?
+        - What happens when a Java application opens a socket?
+        - Why can a service run out of file descriptors?
+        - How does blocking I/O differ from non-blocking I/O?
+        - What is the relationship between virtual threads and blocking I/O?
+
+Java functional programming and Stream API:
+    Concept: What to understand
+        - Functional interfaces.
+        - Lambda expressions.
+        - Method references.
+        - Predicate, Function, Consumer and Supplier.
+        - Optional.
+        - Stream lifecycle.
+        - Intermediate vs terminal operations.
+        - Lazy evaluation.
+        - Stateful vs stateless operations.
+        - Collectors.
+        - Custom collectors.
+        - Parallel streams.
+        - Reduction operations.
+        - Functional composition.
+        - Side effects and immutability.
+
+    Learn to answer:
+        - How does the Stream API work internally?
+        - Why are streams lazy?
+        - What is the difference between map() and flatMap()?
+        - When should you avoid parallel streams?
+        - Why are side effects dangerous in stream pipelines?
+        - How do you write a custom Collector?
+
+Java exception handling and resource management: 
+    Concept: What to understand
+        - Checked vs unchecked exceptions.
+        - Exception hierarchy.
+        - Custom exception design.
+        - Exception propagation.
+        - Try-with-resources.
+        - AutoCloseable and Closeable.
+        - Suppressed exceptions.
+        - Exception wrapping.
+        - Stack traces.
+        - Exception handling in asynchronous execution.
+        - Error vs Exception.
+        - Avoiding swallowed exceptions.
+        - Resource leaks.
+        - Cancellation and interruption.
+    Learn to answer:
+        - When should you create a custom exception?
+        - Why should exceptions not be used for normal control flow?
+        - How does try-with-resources work internally?
+        - What happens when both the main operation and resource closing fail?
+        - How should exceptions be handled in CompletableFuture pipelines?
+
+Java security and runtime internals: 
+    Concept: What to understand
+        - Java cryptography architecture (JCA/JCE).
+        - Secure random number generation.
+        - Hashing and digital signatures.
+        - TLS and certificate validation.
+        - Keystores and truststores.
+        - Serialization security.
+        - Deserialization vulnerabilities.
+        - Dependency and supply-chain security.
+        - JVM runtime permissions and process isolation.
+        - Secure coding practices.
+        - Java agents and instrumentation basics.
+    Learn to answer:
+        - What is the difference between hashing and encryption?
+        - How does Java validate a TLS certificate?
+        - Why is native Java deserialization risky?
+        - How do you manage certificates and secrets securely?
+        - How do you investigate a vulnerable Java dependency?
+    
+Java build system and runtime packaging: 
+    Concept: What to understand
+        - Maven lifecycle and dependency resolution.
+        - Gradle tasks and dependency management.
+        - Transitive dependencies.
+        - Dependency conflicts.
+        - BOM and dependency management.
+        - Multi-module projects.
+        - Annotation processors.
+        - Maven plugins and Gradle plugins.
+        - Reproducible builds.
+        - JAR vs WAR.
+        - Fat JAR vs thin JAR.
+        - Java modules (JPMS).
+        - Classpath vs module path.
+        - JLink and JPackage.
+        - Container-aware JVM settings.
+        - JVM startup and shutdown behavior.
+    Learn to answer:
+        - How does Maven resolve transitive dependencies?
+        - How do you investigate dependency conflicts?
+        - What is the difference between classpath and module path?
+        - How do you reduce Java container image size?
+        - How do you configure JVM memory inside Kubernetes?
+        - How do you make builds reproducible?
+
+Java production debugging and observability: 
+    Concept: What to understand
+        - Thread dumps.
+        - Heap dumps.
+        - GC logs.
+        - JFR recordings.
+        - CPU profiling.
+        - Memory profiling.
+        - Deadlock investigation.
+        - Thread pool exhaustion.
+        - High CPU investigation.
+        - Memory leak investigation.
+        - Connection leaks.
+        - Slow application startup.
+        - JVM metrics.
+        - Application-level metrics.
+        - Distributed trace correlation.
+        - Production incident debugging.
+    Tools to explore:
+        - JFR and JMC.
+        - async-profiler.
+        - jcmd, jstack, jmap.
+        - VisualVM.
+        - Micrometer.
+        - Prometheus and Grafana.
+    Learn to answer:
+        - How do you investigate a Java process consuming 100% CPU?
+        - How do you debug a sudden increase in heap usage?
+        - How do you investigate stuck threads?
+        - How do you identify deadlocks in production?
+        - How do you distinguish a memory leak from normal heap growth?
+
+Advanced Java design and engineering practices: 
+    Concept: What to understand
+        - SOLID principles.
+        - Composition over inheritance.
+        - Dependency inversion.
+        - Immutability by design.
+        - Interface design and API contracts.
+        - Generics and reusable abstractions.
+        - Design patterns and when not to use them.
+        - Effective Java principles.
+        - Package and module boundaries.
+        - Dependency management.
+        - Backward-compatible library design.
+        - Thread-safe API design.
+        - Resource ownership and lifecycle.
+        - Error handling conventions.
+        - Maintainability vs abstraction trade-offs.
+        - Designing reusable internal Java libraries.
+    Learn to answer:
+        - How do you design a reusable Java library for multiple teams?
+        - How do you avoid unnecessary abstraction?
+        - How do you make an API backward compatible?
+        - How do you design a thread-safe class?
+        - How do you establish consistent Java coding standards across teams?
+
+    
