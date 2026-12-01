@@ -1,2 +1,160 @@
+Topics to prepare **
 
-- Observability
+Microservices fundamentals: 
+- Modular monolith.
+- Service decomposition.
+- Independent deployment.
+- Bounded contexts.
+- Service autonomy.
+- Loose coupling.
+- High cohesion.
+- Domain ownership.
+- Distributed system complexity.
+- When NOT to use microservices.
+
+Service decomposition and Domain-Driven Design: 
+
+    Concept: What to understand **
+    Domain-Driven Design: Designing around business domains
+    Bounded Context: Explicit boundary of a domain model
+    Aggregate: Consistency boundary for domain objects
+    Entity: Object with identity
+    Value Object: Object defined by its values
+    Domain Events: Events representing business occurrences
+    Context Mapping: Relationships between bounded contexts
+    Anti-Corruption Layer: Protecting one domain from another
+
+Inter-service communication: 
+
+    Pattern: Technology: Use case ***
+    Request-response: REST: Fetch customer details
+    RPC: gRPC: Internal low-latency service calls
+    Event-driven: Kafka: Payment completed event
+    Real-time: WebSocket / Socket.IO: Live notifications
+    Async messaging: RabbitMQ: Task processing
+
+
+
+Distributed transactions and data consistency:
+    - Database per service
+    - Saga pattern
+    - Other important patterns
+        Transactional Outbox: Solve database + message dual-write problem
+        Inbox Pattern: Prevent duplicate event processing
+        Eventual Consistency: Synchronize distributed data over time
+        CQRS: Separate read and write models
+        Event Sourcing: Store state changes as events
+        Idempotency: Make repeated operations safe
+
+Resilience and fault tolerance:
+
+    Pattern: What it solves **
+    Timeout: Prevents waiting indefinitely
+    Retry: Handles transient failures
+    Exponential backoff: Prevents aggressive retry storms
+    Circuit breaker: Stops calls to unhealthy services
+    Bulkhead: Isolates resource consumption
+    Rate limiting: Controls incoming traffic
+    Fallback: Provides alternative behavior
+    Load shedding: Rejects work under extreme load
+
+    Learn:
+    - Resilience4j configuration.
+    - Circuit breaker thresholds.
+    - Retry limits.
+    - Timeout configuration.
+    - Bulkhead isolation.
+    - Fallback strategies.
+    - Retry amplification and cascading failures.
+
+
+API Gateway and service discovery: 
+    API Gateway: 
+        Learn:
+        - Routing.
+        - Authentication.
+        - Authorization.
+        - Rate limiting.
+        - Request validation.
+        - TLS termination.
+        - Load balancing.
+        - Request aggregation.
+        - API versioning.
+
+        Technologies to explore:
+        - Spring Cloud Gateway.
+        - NGINX.
+        - Kong.
+        - AWS API Gateway.
+    
+    Service discovery: Understand how services find each other without hardcoding IP addresses.
+        Learn:
+        - Client-side discovery.
+        - Server-side discovery.
+        - DNS-based discovery.
+        - Service registries.
+        - Health checks.
+        - Load balancing.
+
+        Technologies:
+        - Kubernetes Services and DNS.
+        - Consul.
+        - Eureka.
+        - Cloud-native load balancers.
+
+Security in microservices:
+    Topic: What to learn
+        Authentication: JWT, OAuth 2.0, OpenID Connect
+        Authorization: RBAC, permissions, scopes
+        Service-to-service: Client credentials, workload identity
+        API Gateway: Central authentication and routing
+        mTLS: Mutual TLS between services
+        Secrets: Secure credential management
+        Token propagation: Forwarding user context
+        Zero Trust: Verify every service interaction
+
+
+Scalability and performance: 
+    Area: What to understand
+    Horizontal scaling: Multiple service instances
+    Load balancing: Distributing requests
+    Autoscaling: Scaling based on workload
+    Caching: Redis and local caches
+    Database scaling: Read replicas, partitioning
+    Connection pooling: HikariCP and resource budgets
+    Async processing: Kafka and queues
+    Backpressure: Controlling overload
+    Stateless services: Supporting independent scaling
+    Multi-region: Availability and latency trade-offs
+
+
+Observability and production debugging: 
+    Concepts to master
+    - Distributed tracing.
+    - Trace IDs and span IDs.
+    - Correlation IDs.
+    - Structured logging.
+    - RED metrics: Rate, Errors, Duration.
+    - USE metrics: Utilization, Saturation, Errors.
+    - Service-level indicators.
+    - Service-level objectives.
+    - Alerting.
+    - Incident management.
+
+
+Deployment and infrastructure: 
+    Must-know topics
+    - Docker image optimization.
+    - Kubernetes Deployments.
+    - Services and Ingress.
+    - ConfigMaps and Secrets.
+    - Liveness and readiness probes.
+    - Horizontal Pod Autoscaler.
+    - Rolling deployments.
+    - Blue-green deployment.
+    - Canary deployment.
+    - Graceful shutdown.
+    - Resource requests and limits.
+    - Centralized configuration.
+    - CI/CD pipelines.
+    - Database migration strategies.
